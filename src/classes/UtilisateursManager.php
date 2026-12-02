@@ -68,7 +68,6 @@ class UtilisateursManager {
         return Utilisateur::depuisLigneBd($ligne);
     }
 
-
     public function getUtilisateurs(): array {
         $stmt = $this->pdo->query('SELECT * FROM utilisateurs ORDER BY nom, prenom');
 
@@ -78,7 +77,6 @@ class UtilisateursManager {
         }
         return $utilisateurs;
     }
-
 
     public function modifierUtilisateur(Utilisateur $utilisateur): void {
         $stmt = $this->pdo->prepare(

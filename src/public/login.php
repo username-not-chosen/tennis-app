@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $motDePasse = $_POST['mot_de_passe'] ?? '';
 
     if ($email === '' || $motDePasse === '') {
-        $erreur = 'Merci de remplir tous les champs.';
+        $erreur = $traductions[$langue]['login.erreur_champs'];
     } else {
         $user = $utilisateursManager->verifierIdentifiants($email, $motDePasse);
 
@@ -25,36 +25,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
-        $erreur = 'E-mail ou mot de passe incorrect.';
+        $erreur = $traductions[$langue]['login.erreur_identifiants'];
     }
 }
 
-$pageTitle = 'Se connecter';
+$pageTitle = $traductions[$langue]['login.titre'];
 require __DIR__ . '/../templates/header.php';
 ?>
 
 <main class="auth">
     <div class="auth__court">
         <form class="auth__card" method="post" action="login.php">
-            <h1>Se connecter</h1>
+            <h1><?= htmlspecialchars($traductions[$langue]['login.titre']) ?></h1>
 
             <?php if ($erreur) { ?>
                 <p class="alert alert--error"><?= htmlspecialchars($erreur) ?></p>
             <?php } ?>
 
             <label class="field">
-                <span>E-mail</span>
+                <span><?= htmlspecialchars($traductions[$langue]['champ.email']) ?></span>
                 <input type="email" name="email" value="<?= htmlspecialchars($email) ?>" required autocomplete="email">
             </label>
 
             <label class="field">
-                <span>Mot de passe</span>
+                <span><?= htmlspecialchars($traductions[$langue]['champ.mot_de_passe']) ?></span>
                 <input type="password" name="mot_de_passe" required autocomplete="current-password">
             </label>
 
-            <button class="btn btn--green btn--block" type="submit">Se connecter</button>
+            <button class="btn btn--green btn--block" type="submit"><?= htmlspecialchars($traductions[$langue]['login.bouton']) ?></button>
 
-            <p class="auth__switch">Pas encore de compte ? <a href="register.php">S’inscrire</a></p>
+            <p class="auth__switch"><?= htmlspecialchars($traductions[$langue]['login.pas_de_compte']) ?> <a href="register.php"><?= htmlspecialchars($traductions[$langue]['header.s_inscrire']) ?></a></p>
         </form>
     </div>
 </main>

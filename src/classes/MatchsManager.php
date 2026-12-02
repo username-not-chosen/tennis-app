@@ -16,8 +16,6 @@ class MatchsManager {
         $this->pdo = $pdo;
     }
 
-    // Validation
-
     public function validerMatch(MatchTennis $match, int $idUtilisateurConnecte): array {
         $erreurs = $match->valider();
 
@@ -38,8 +36,6 @@ class MatchsManager {
 
         return $erreurs;
     }
-
-    // Create
 
     public function ajouterMatch(MatchTennis $match, int $idCreateur): int {
         $this->pdo->beginTransaction();
@@ -65,8 +61,6 @@ class MatchsManager {
             throw $e;
         }
     }
-
-    // Read
 
     public function getMatchPourUtilisateur(int $idMatch, int $idUtilisateur): ?MatchTennis {
         $stmt = $this->pdo->prepare(
@@ -122,8 +116,6 @@ class MatchsManager {
         return $stmt->fetchColumn() > 0;
     }
 
-    // Update
-
     public function modifierMatch(MatchTennis $match, int $idUtilisateur): ?array {
         $idMatch = $match->getId();
         if ($idMatch === null || !$this->estCreateur($idMatch, $idUtilisateur)) {
@@ -172,15 +164,11 @@ class MatchsManager {
         }
     }
 
-    // Delete
-
     public function supprimerMatch(int $idMatch, int $idUtilisateur): bool {
         $stmt = $this->pdo->prepare('DELETE FROM matchs WHERE id_match = :id_match AND id_createur = :id_createur');
         $stmt->execute(['id_match' => $idMatch, 'id_createur' => $idUtilisateur]);
         return $stmt->rowCount() > 0;
     }
-
-    // Méthodes privées
 
     private function parametresMatch(MatchTennis $match): array {
         return [

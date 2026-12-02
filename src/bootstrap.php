@@ -13,6 +13,7 @@ $utilisateursManager = new UtilisateursManager($pdo);
 
 $utilisateur = $_SESSION['utilisateur'] ?? null;
 
+require __DIR__ . '/i18n/i18n.php';
 
 function connecter(Utilisateur $user): void {
 

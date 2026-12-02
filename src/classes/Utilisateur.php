@@ -40,28 +40,28 @@ class Utilisateur {
         $erreurs = [];
 
         if ($this->prenom === '' || mb_strlen($this->prenom) > 100) {
-            $erreurs[] = 'Le prénom est obligatoire (100 caractères max).';
+            $erreurs[] = 'erreur.prenom';
         }
         if ($this->nom === '' || mb_strlen($this->nom) > 100) {
-            $erreurs[] = 'Le nom est obligatoire (100 caractères max).';
+            $erreurs[] = 'erreur.nom';
         }
         if (!filter_var($this->email, FILTER_VALIDATE_EMAIL) || mb_strlen($this->email) > 255) {
-            $erreurs[] = 'L’adresse e-mail n’est pas valide.';
+            $erreurs[] = 'erreur.email';
         }
         if ($motDePasse !== null) {
             $erreurs = array_merge($erreurs, self::validerMotDePasse($motDePasse));
         }
         if ($this->sexe !== null && !in_array($this->sexe, self::SEXES, true)) {
-            $erreurs[] = 'Le sexe choisi n’est pas valide.';
+            $erreurs[] = 'erreur.sexe';
         }
         if ($this->dateNaissance !== null) {
             $date = DateTime::createFromFormat('Y-m-d', $this->dateNaissance);
             if (!$date || $date->format('Y-m-d') !== $this->dateNaissance || $date > new DateTime()) {
-                $erreurs[] = 'La date de naissance n’est pas valide.';
+                $erreurs[] = 'erreur.date_naissance';
             }
         }
         if (!in_array($this->langue, self::LANGUES, true)) {
-            $erreurs[] = 'La langue choisie n’est pas valide.';
+            $erreurs[] = 'erreur.langue';
         }
 
         return $erreurs;
@@ -69,7 +69,7 @@ class Utilisateur {
 
     public static function validerMotDePasse(string $motDePasse): array {
         if (mb_strlen($motDePasse) < self::MOT_DE_PASSE_LONGUEUR_MIN) {
-            return ['Le mot de passe doit contenir au moins ' . self::MOT_DE_PASSE_LONGUEUR_MIN . ' caractères.'];
+            return ['erreur.mot_de_passe'];
         }
         return [];
     }

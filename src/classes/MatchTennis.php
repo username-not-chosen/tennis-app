@@ -81,7 +81,6 @@ class MatchTennis {
             $erreurs[] = 'Le type de match n’est pas valide.';
         }
 
-        // Sets
         if (count($this->sets) === 0 || count($this->sets) > SetMatch::NOMBRE_MAX) {
             $erreurs[] = 'Un match doit contenir entre 1 et ' . SetMatch::NOMBRE_MAX . ' sets.';
         }
@@ -92,7 +91,6 @@ class MatchTennis {
             $erreurs[] = 'Le score ne désigne pas de vainqueur (autant de sets gagnés de chaque côté).';
         }
 
-        // Participants
         $parCamp = $this->idType === self::TYPE_DOUBLE ? 2 : 1;
         foreach ([1, 2] as $camp) {
             if (count($this->getParticipantsDuCamp($camp)) !== $parCamp) {
@@ -146,8 +144,6 @@ class MatchTennis {
     public function getParticipantsDuCamp(int $camp): array {
         return array_values(array_filter($this->participants, fn(Participation $p) => $p->getCamp() === $camp));
     }
-
-    // Getters
 
     public function getId(): ?int {
         return $this->id;
@@ -209,17 +205,13 @@ class MatchTennis {
         return $this->typeMatch;
     }
 
-    /** @return SetMatch[] */
     public function getSets(): array {
         return $this->sets;
     }
 
-    /** @return Participation[] */
     public function getParticipants(): array {
         return $this->participants;
     }
-
-    // Setters
 
     public function setId(int $id): void {
         $this->id = $id;

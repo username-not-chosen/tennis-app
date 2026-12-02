@@ -120,12 +120,16 @@ main {
     font-size: 0.8rem;
 }
 
-.lang-switch a {
-    text-decoration: none;
+.lang-switch button {
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
     color: var(--grey);
+    cursor: pointer;
 }
 
-.lang-switch a.is-active {
+.lang-switch button.is-active {
     color: var(--navy);
     font-weight: 700;
 }

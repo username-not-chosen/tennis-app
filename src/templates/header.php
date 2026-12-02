@@ -3,7 +3,7 @@
 $pageTitle = $pageTitle ?? 'SetPoint';
 ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= htmlspecialchars($langue) ?>">
 
 <head>
     <meta charset="UTF-8">
@@ -21,18 +21,14 @@ $pageTitle = $pageTitle ?? 'SetPoint';
             <a class="logo" href="index.php">SetPoint</a>
 
             <nav class="site-header__nav">
-                <div class="lang-switch">
-                    <a href="?lang=fr" class="is-active">FR</a>
-                    <span>/</span>
-                    <a href="?lang=en">EN</a>
-                </div>
+                <?php require __DIR__ . '/lang-switch.php'; ?>
 
                 <?php if ($utilisateur) { ?>
-                    <span class="site-header__hello">Bonjour <?= htmlspecialchars($utilisateur['prenom']) ?></span>
-                    <a class="btn btn--soft" href="logout.php">Se déconnecter</a>
+                    <span class="site-header__hello"><?= htmlspecialchars($traductions[$langue]['header.bonjour']) ?> <?= htmlspecialchars($utilisateur['prenom']) ?></span>
+                    <a class="btn btn--soft" href="logout.php"><?= htmlspecialchars($traductions[$langue]['header.se_deconnecter']) ?></a>
                 <?php } else { ?>
-                    <a class="btn btn--soft" href="login.php">Se connecter</a>
-                    <a class="btn btn--green" href="register.php">S’inscrire</a>
+                    <a class="btn btn--soft" href="login.php"><?= htmlspecialchars($traductions[$langue]['header.se_connecter']) ?></a>
+                    <a class="btn btn--green" href="register.php"><?= htmlspecialchars($traductions[$langue]['header.s_inscrire']) ?></a>
                 <?php } ?>
             </nav>
         </div>

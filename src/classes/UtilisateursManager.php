@@ -78,6 +78,31 @@ class UtilisateursManager {
         return $utilisateurs;
     }
 
+    public function rechercherUtilisateurs(string $recherche): array {
+        $stmt = $this->pdo->prepare(
+            "SELECT * FROM utilisateurs
+             WHERE CONCAT(prenom, ' ', nom) LIKE :recherche OR email LIKE :recherche
+             ORDER BY nom, prenom"
+        );
+        $stmt->execute(['recherche' => '%' . $recherche . '%']);
+
+        $utilisateurs = [];
+        foreach ($stmt->fetchAll() as $ligne) {
+            $utilisateurs[] = Utilisateur::depuisLigneBd($ligne);
+        }
+        return $utilisateurs;
+    }
+
+    public function compterUtilisateurs(?int $idRole = null): int {
+        if ($idRole === null) {
+            return (int) $this->pdo->query('SELECT COUNT(*) FROM utilisateurs')->fetchColumn();
+        }
+
+        $stmt = $this->pdo->prepare('SELECT COUNT(*) FROM utilisateurs WHERE id_role = :id_role');
+        $stmt->execute(['id_role' => $idRole]);
+        return (int) $stmt->fetchColumn();
+    }
+
     public function modifierUtilisateur(Utilisateur $utilisateur): void {
         $stmt = $this->pdo->prepare(
             'UPDATE utilisateurs

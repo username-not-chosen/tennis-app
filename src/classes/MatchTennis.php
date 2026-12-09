@@ -63,46 +63,44 @@ class MatchTennis {
         $erreurs = [];
 
         if ($this->titre === '' || mb_strlen($this->titre) > self::TITRE_LONGUEUR_MAX) {
-            $erreurs[] = 'Le titre est obligatoire (' . self::TITRE_LONGUEUR_MAX . ' caractères max).';
+            $erreurs[] = 'erreur.match_titre';
         }
         if ($this->dateMatch === null) {
-            $erreurs[] = 'La date du match n’est pas valide.';
+            $erreurs[] = 'erreur.match_date';
         }
         if ($this->duree !== null && ($this->duree <= 0 || $this->duree > self::DUREE_MAX)) {
-            $erreurs[] = 'La durée doit être un nombre de minutes positif.';
+            $erreurs[] = 'erreur.match_duree';
         }
         if ($this->lieu !== null && mb_strlen($this->lieu) > self::LIEU_LONGUEUR_MAX) {
-            $erreurs[] = 'Le lieu est trop long (' . self::LIEU_LONGUEUR_MAX . ' caractères max).';
+            $erreurs[] = 'erreur.match_lieu';
         }
         if ($this->idSurface <= 0) {
-            $erreurs[] = 'Merci de choisir une surface.';
+            $erreurs[] = 'erreur.match_surface';
         }
         if (!in_array($this->idType, [self::TYPE_SIMPLE, self::TYPE_DOUBLE], true)) {
-            $erreurs[] = 'Le type de match n’est pas valide.';
+            $erreurs[] = 'erreur.match_type';
         }
 
         if (count($this->sets) === 0 || count($this->sets) > SetMatch::NOMBRE_MAX) {
-            $erreurs[] = 'Un match doit contenir entre 1 et ' . SetMatch::NOMBRE_MAX . ' sets.';
+            $erreurs[] = 'erreur.match_nombre_sets';
         }
         foreach ($this->sets as $set) {
             $erreurs = array_merge($erreurs, $set->valider());
         }
         if ($this->sets && $this->calculerCampVainqueur() === 0) {
-            $erreurs[] = 'Le score ne désigne pas de vainqueur (autant de sets gagnés de chaque côté).';
+            $erreurs[] = 'erreur.match_vainqueur';
         }
 
         $parCamp = $this->idType === self::TYPE_DOUBLE ? 2 : 1;
-        foreach ([1, 2] as $camp) {
-            if (count($this->getParticipantsDuCamp($camp)) !== $parCamp) {
-                $erreurs[] = "Le camp {$camp} doit contenir {$parCamp} joueur·euse(s).";
-            }
+        if (count($this->getParticipantsDuCamp(1)) !== $parCamp || count($this->getParticipantsDuCamp(2)) !== $parCamp) {
+            $erreurs[] = 'erreur.match_participants';
         }
         $ids = array_map(fn(Participation $p) => $p->getIdUtilisateur(), $this->participants);
         if (count($ids) !== count(array_unique($ids))) {
-            $erreurs[] = 'Une même personne ne peut pas apparaître deux fois dans le match.';
+            $erreurs[] = 'erreur.match_doublon';
         }
 
-        return $erreurs;
+        return array_values(array_unique($erreurs));
     }
 
     public function calculerCampVainqueur(): int {
@@ -121,6 +119,27 @@ class MatchTennis {
             fn(SetMatch $set) => $set->getJeuxCamp1() . '-' . $set->getJeuxCamp2(),
             $this->sets
         ));
+    }
+
+    public function getScoreTextePour(int $idUtilisateur): string {
+        $camp = $this->getCampDe($idUtilisateur);
+        $scores = [];
+        foreach ($this->sets as $set) {
+            if ($camp === 2) {
+                $scores[] = $set->getJeuxCamp2() . '-' . $set->getJeuxCamp1();
+            } else {
+                $scores[] = $set->getJeuxCamp1() . '-' . $set->getJeuxCamp2();
+            }
+        }
+        return implode(' / ', $scores);
+    }
+
+    public function getAdversairesDe(int $idUtilisateur): array {
+        $camp = $this->getCampDe($idUtilisateur);
+        if ($camp === null) {
+            return [];
+        }
+        return $this->getParticipantsDuCamp($camp === 1 ? 2 : 1);
     }
 
     public function getCampDe(int $idUtilisateur): ?int {
@@ -167,6 +186,13 @@ class MatchTennis {
 
     public function getDuree(): ?int {
         return $this->duree;
+    }
+
+    public function getDureeTexte(): string {
+        if ($this->duree === null) {
+            return '';
+        }
+        return intdiv($this->duree, 60) . 'h' . sprintf('%02d', $this->duree % 60);
     }
 
     public function getLieu(): ?string {

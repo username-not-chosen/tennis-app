@@ -2,14 +2,9 @@
 
 require __DIR__ . '/../bootstrap.php';
 
-$messageBienvenue = null;
-if ($utilisateur && !empty($_SESSION['afficher_bienvenue'])) {
-    $messageBienvenue = str_replace(
-        ['{prenom}', '{nom}'],
-        [$utilisateur['prenom'], $utilisateur['nom']],
-        $traductions[$langue]['accueil.bienvenue']
-    );
-    unset($_SESSION['afficher_bienvenue']);
+if (isset($_SESSION['user_id'])) {
+    header('Location: tableau-de-bord.php');
+    exit();
 }
 
 $pageTitle = $traductions[$langue]['accueil.titre_page'];
@@ -22,9 +17,7 @@ require __DIR__ . '/../templates/header.php';
             <div class="hero__text">
                 <h1 class="hero__title">SetPoint</h1>
                 <p class="hero__tagline"><?= htmlspecialchars($traductions[$langue]['accueil.slogan']) ?></p>
-                <?php if (!$utilisateur) { ?>
-                    <a class="btn btn--lime" href="login.php"><?= htmlspecialchars($traductions[$langue]['header.se_connecter']) ?></a>
-                <?php } ?>
+                <a class="btn btn--lime" href="login.php"><?= htmlspecialchars($traductions[$langue]['header.se_connecter']) ?></a>
             </div>
             <img class="hero__ball" src="assets/img/balle.svg" alt="" width="238" height="238">
         </div>
@@ -85,11 +78,5 @@ require __DIR__ . '/../templates/header.php';
         </div>
     </section>
 </main>
-
-<?php if ($messageBienvenue) { ?>
-    <script>
-        alert(<?= json_encode($messageBienvenue, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>);
-    </script>
-<?php } ?>
 
 <?php require __DIR__ . '/../templates/footer.php'; ?>

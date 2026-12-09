@@ -2,9 +2,9 @@
 
 require __DIR__ . '/../bootstrap.php';
 
-if ($utilisateur) {
-    header('Location: index.php');
-    exit;
+if (isset($_SESSION['user_id'])) {
+    header('Location: tableau-de-bord.php');
+    exit();
 }
 
 $donnees = [
@@ -16,26 +16,30 @@ $donnees = [
 ];
 $donnees['langue'] = $langue;
 $erreurs = [];
+$succes = false;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach (['prenom', 'nom', 'email', 'sexe', 'date_naissance'] as $champ) {
         $donnees[$champ] = trim($_POST[$champ] ?? '');
     }
     $motDePasse = $_POST['mot_de_passe'] ?? '';
+    $confirmation = $_POST['confirmation_mot_de_passe'] ?? '';
 
     $nouvelUtilisateur = new Utilisateur($donnees);
     $erreurs = $nouvelUtilisateur->valider($motDePasse);
+
+    if ($motDePasse !== $confirmation) {
+        $erreurs[] = 'erreur.confirmation_mot_de_passe';
+    }
 
     if (!$erreurs && $utilisateursManager->emailExiste($nouvelUtilisateur->getEmail())) {
         $erreurs[] = 'register.erreur_email_existe';
     }
 
     if (!$erreurs) {
-        $id = $utilisateursManager->ajouterUtilisateur($nouvelUtilisateur, $motDePasse);
+        $utilisateursManager->ajouterUtilisateur($nouvelUtilisateur, $motDePasse);
 
-        connecter($utilisateursManager->getUtilisateurParId($id));
-        header('Location: index.php');
-        exit;
+        $succes = true;
     }
 }
 
@@ -43,8 +47,8 @@ $pageTitle = $traductions[$langue]['register.titre'];
 require __DIR__ . '/../templates/header.php';
 ?>
 
-<main class="auth">
-    <div class="auth__court auth__court--ball-left">
+<main class="auth auth--terre">
+    <div class="auth__court auth__court--terre auth__court--ball-left">
         <form class="auth__card" method="post" action="register.php">
             <h1><?= htmlspecialchars($traductions[$langue]['register.titre']) ?></h1>
 
@@ -55,6 +59,13 @@ require __DIR__ . '/../templates/header.php';
                             <li><?= htmlspecialchars($traductions[$langue][$erreur]) ?></li>
                         <?php } ?>
                     </ul>
+                </div>
+            <?php } ?>
+
+            <?php if ($succes) { ?>
+                <div class="alert alert--success">
+                    <p><?= htmlspecialchars($traductions[$langue]['register.succes']) ?></p>
+                    <p><a href="login.php"><?= htmlspecialchars($traductions[$langue]['register.se_connecter_maintenant']) ?></a></p>
                 </div>
             <?php } ?>
 
@@ -77,6 +88,11 @@ require __DIR__ . '/../templates/header.php';
             <label class="field">
                 <span><?= htmlspecialchars($traductions[$langue]['champ.mot_de_passe']) ?> <small><?= htmlspecialchars($traductions[$langue]['champ.mot_de_passe_aide']) ?></small></span>
                 <input type="password" name="mot_de_passe" required minlength="<?= Utilisateur::MOT_DE_PASSE_LONGUEUR_MIN ?>" autocomplete="new-password">
+            </label>
+
+            <label class="field">
+                <span><?= htmlspecialchars($traductions[$langue]['champ.confirmation_mot_de_passe']) ?></span>
+                <input type="password" name="confirmation_mot_de_passe" required minlength="<?= Utilisateur::MOT_DE_PASSE_LONGUEUR_MIN ?>" autocomplete="new-password">
             </label>
 
             <div class="field-row">

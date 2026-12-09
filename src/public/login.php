@@ -2,9 +2,9 @@
 
 require __DIR__ . '/../bootstrap.php';
 
-if ($utilisateur) {
-    header('Location: index.php');
-    exit;
+if (isset($_SESSION['user_id'])) {
+    header('Location: tableau-de-bord.php');
+    exit();
 }
 
 $email = '';
@@ -20,9 +20,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $user = $utilisateursManager->verifierIdentifiants($email, $motDePasse);
 
         if ($user) {
-            connecter($user);
-            header('Location: index.php');
-            exit;
+            $_SESSION['user_id'] = $user->getId();
+            $_SESSION['prenom'] = $user->getPrenom();
+            $_SESSION['nom'] = $user->getNom();
+            $_SESSION['role'] = $user->getIdRole();
+
+            setcookie(LANGUE_COOKIE_NOM, $user->getLangue(), time() + LANGUE_COOKIE_DUREE, '/');
+
+            header('Location: tableau-de-bord.php');
+            exit();
         }
 
         $erreur = $traductions[$langue]['login.erreur_identifiants'];

@@ -20,21 +20,21 @@ class MatchsManager {
         $erreurs = $match->valider();
 
         if ($match->getCampDe($idUtilisateurConnecte) === null) {
-            $erreurs[] = 'Tu dois faire partie des joueur·euses du match.';
+            $erreurs[] = 'erreur.match_pas_participant';
         }
         if (!$this->existe('surfaces', 'id_surface', $match->getIdSurface())) {
-            $erreurs[] = 'La surface choisie n’existe pas.';
+            $erreurs[] = 'erreur.match_surface';
         }
         if ($match->getIdMeteo() !== null && !$this->existe('meteos', 'id_meteo', $match->getIdMeteo())) {
-            $erreurs[] = 'La météo choisie n’existe pas.';
+            $erreurs[] = 'erreur.match_meteo';
         }
 
         $ids = array_map(fn(Participation $p) => $p->getIdUtilisateur(), $match->getParticipants());
         if ($ids && $this->compterUtilisateurs($ids) !== count(array_unique($ids))) {
-            $erreurs[] = 'Un·e des joueur·euses choisi·es n’existe pas.';
+            $erreurs[] = 'erreur.match_joueur_inconnu';
         }
 
-        return $erreurs;
+        return array_values(array_unique($erreurs));
     }
 
     public function ajouterMatch(MatchTennis $match, int $idCreateur): int {
@@ -114,6 +114,56 @@ class MatchsManager {
         );
         $stmt->execute(['id_match' => $idMatch, 'id_utilisateur' => $idUtilisateur]);
         return $stmt->fetchColumn() > 0;
+    }
+
+    public function getSurfaces(): array {
+        $stmt = $this->pdo->query('SELECT id_surface FROM surfaces ORDER BY id_surface');
+        return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+    }
+
+    public function getMeteos(): array {
+        $stmt = $this->pdo->query('SELECT id_meteo FROM meteos ORDER BY id_meteo');
+        return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+    }
+
+    public function compterMatchs(): int {
+        return (int) $this->pdo->query('SELECT COUNT(*) FROM matchs')->fetchColumn();
+    }
+
+    public function compterMatchsParUtilisateur(): array {
+        $stmt = $this->pdo->query('SELECT id_utilisateur, COUNT(*) AS total FROM participations GROUP BY id_utilisateur');
+
+        $resultats = [];
+        foreach ($stmt->fetchAll() as $ligne) {
+            $resultats[(int) $ligne['id_utilisateur']] = (int) $ligne['total'];
+        }
+        return $resultats;
+    }
+
+    public function getParticipation(int $idMatch, int $idUtilisateur): ?Participation {
+        $stmt = $this->pdo->prepare(
+            'SELECT p.*, u.prenom, u.nom
+             FROM participations p
+             JOIN utilisateurs u ON u.id_utilisateur = p.id_utilisateur
+             WHERE p.id_match = :id_match AND p.id_utilisateur = :id_utilisateur'
+        );
+        $stmt->execute(['id_match' => $idMatch, 'id_utilisateur' => $idUtilisateur]);
+        $ligne = $stmt->fetch();
+
+        return $ligne ? Participation::depuisLigneBd($ligne) : null;
+    }
+
+    public function modifierParticipation(Participation $participation): void {
+        $stmt = $this->pdo->prepare(
+            'UPDATE participations SET note = :note, commentaire = :commentaire
+             WHERE id_match = :id_match AND id_utilisateur = :id_utilisateur'
+        );
+        $stmt->execute([
+            'note' => $participation->getNote(),
+            'commentaire' => $participation->getCommentaire(),
+            'id_match' => $participation->getIdMatch(),
+            'id_utilisateur' => $participation->getIdUtilisateur(),
+        ]);
     }
 
     public function modifierMatch(MatchTennis $match, int $idUtilisateur): ?array {

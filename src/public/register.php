@@ -1,5 +1,8 @@
 <?php
 
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
+
 require __DIR__ . '/../bootstrap.php';
 
 if (isset($_SESSION['user_id'])) {
@@ -38,6 +41,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$erreurs) {
         $utilisateursManager->ajouterUtilisateur($nouvelUtilisateur, $motDePasse);
+
+        $langueMail = $nouvelUtilisateur->getLangue();
+        $corps = str_replace(
+            ['{prenom}', '{email}'],
+            [$nouvelUtilisateur->getPrenom(), $nouvelUtilisateur->getEmail()],
+            $traductions[$langueMail]['mail.inscription.corps']
+        );
+
+        $mail = new PHPMailer(true);
+
+        try {
+            $mail->isSMTP();
+            $mail->Host = $configMail['host'];
+            $mail->Port = filter_var($configMail['port'], FILTER_VALIDATE_INT);
+            $mail->SMTPAuth = filter_var($configMail['authentication'], FILTER_VALIDATE_BOOLEAN);
+            if ($mail->SMTPAuth) {
+                $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
+                $mail->Username = $configMail['username'];
+                $mail->Password = $configMail['password'];
+            }
+            $mail->CharSet = "UTF-8";
+            $mail->Encoding = "base64";
+
+            $mail->setFrom($configMail['from_email'], $configMail['from_name']);
+            $mail->addAddress($nouvelUtilisateur->getEmail(), $nouvelUtilisateur->getNomComplet());
+
+            $mail->isHTML(true);
+            $mail->Subject = $traductions[$langueMail]['mail.inscription.sujet'];
+            $mail->Body = nl2br(htmlspecialchars($corps));
+            $mail->AltBody = $corps;
+
+            $mail->send();
+        } catch (Exception $e) {
+            error_log($mail->ErrorInfo);
+        }
 
         $succes = true;
     }

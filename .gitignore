@@ -15,3 +15,6 @@ Thumbs.db
 
 #Database config
 src/config/database.ini
+
+#Mail config
+src/config/mail.ini

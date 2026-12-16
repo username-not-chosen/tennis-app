@@ -226,6 +226,23 @@ $traductions = [
         'register.succes' => 'Compte créé avec succès ! Tu peux maintenant te connecter.',
         'register.se_connecter_maintenant' => 'Se connecter maintenant',
 
+        'mail.inscription.sujet' => 'Bienvenue sur SetPoint',
+        'mail.inscription.corps' => "Bonjour {prenom},
+
+Ton compte SetPoint a bien été créé avec l’adresse {email}.
+Tu peux maintenant te connecter et enregistrer tes matchs.
+
+L’équipe SetPoint",
+        'mail.match.sujet' => 'Nouveau match : {titre}',
+        'mail.match.corps' => "Bonjour {prenom},
+
+{createur} t’a ajouté·e comme {role} dans le match « {titre} » du {date}.
+Connecte-toi à SetPoint pour voir le match et donner ton ressenti.
+
+L’équipe SetPoint",
+        'mail.match.partenaire' => 'partenaire',
+        'mail.match.adversaire' => 'adversaire',
+
         'logout.titre' => 'Déconnexion réussie',
         'logout.texte' => 'Tu as été déconnecté·e avec succès.',
         'logout.retour' => 'Retour à l’accueil',
@@ -459,6 +476,23 @@ $traductions = [
 
         'register.succes' => 'Account created successfully! You can now log in.',
         'register.se_connecter_maintenant' => 'Log in now',
+
+        'mail.inscription.sujet' => 'Welcome to SetPoint',
+        'mail.inscription.corps' => "Hello {prenom},
+
+Your SetPoint account has been created with the address {email}.
+You can now log in and record your matches.
+
+The SetPoint team",
+        'mail.match.sujet' => 'New match: {titre}',
+        'mail.match.corps' => "Hello {prenom},
+
+{createur} added you as {role} in the match \"{titre}\" on {date}.
+Log in to SetPoint to see the match and give your feedback.
+
+The SetPoint team",
+        'mail.match.partenaire' => 'a partner',
+        'mail.match.adversaire' => 'an opponent',
 
         'logout.titre' => 'Logged out',
         'logout.texte' => 'You have been logged out successfully.',

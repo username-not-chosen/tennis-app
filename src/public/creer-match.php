@@ -1,5 +1,8 @@
 <?php
 
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
+
 require __DIR__ . '/../bootstrap.php';
 
 $userId = $_SESSION['user_id'] ?? null;
@@ -21,6 +24,56 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$erreurs) {
         $idMatch = $matchsManager->ajouterMatch($match, $userId);
+
+        $campCreateur = $match->getCampDe($userId);
+        $timestamp = strtotime($match->getDateMatch());
+
+        foreach ($match->getParticipants() as $participant) {
+            $idDestinataire = $participant->getIdUtilisateur();
+
+            if ($idDestinataire === $userId) {
+                continue;
+            }
+
+            $destinataire = $utilisateursManager->getUtilisateurParId($idDestinataire);
+            $langueMail = $destinataire->getLangue();
+            $role = $match->getCampDe($idDestinataire) === $campCreateur ? 'mail.match.partenaire' : 'mail.match.adversaire';
+            $dateMail = str_replace(['{jour}', '{mois}', '{annee}'], [date('j', $timestamp), $traductions[$langueMail]['mois.' . date('n', $timestamp)], date('Y', $timestamp)], $traductions[$langueMail]['format.date_longue']);
+            $sujet = str_replace('{titre}', $match->getTitre(), $traductions[$langueMail]['mail.match.sujet']);
+            $corps = str_replace(
+                ['{prenom}', '{createur}', '{role}', '{titre}', '{date}'],
+                [$destinataire->getPrenom(), $_SESSION['prenom'] . ' ' . $_SESSION['nom'], $traductions[$langueMail][$role], $match->getTitre(), $dateMail],
+                $traductions[$langueMail]['mail.match.corps']
+            );
+
+            $mail = new PHPMailer(true);
+
+            try {
+                $mail->isSMTP();
+                $mail->Host = $configMail['host'];
+                $mail->Port = filter_var($configMail['port'], FILTER_VALIDATE_INT);
+                $mail->SMTPAuth = filter_var($configMail['authentication'], FILTER_VALIDATE_BOOLEAN);
+                if ($mail->SMTPAuth) {
+                    $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
+                    $mail->Username = $configMail['username'];
+                    $mail->Password = $configMail['password'];
+                }
+                $mail->CharSet = "UTF-8";
+                $mail->Encoding = "base64";
+
+                $mail->setFrom($configMail['from_email'], $configMail['from_name']);
+                $mail->addAddress($destinataire->getEmail(), $destinataire->getNomComplet());
+
+                $mail->isHTML(true);
+                $mail->Subject = $sujet;
+                $mail->Body = nl2br(htmlspecialchars($corps));
+                $mail->AltBody = $corps;
+
+                $mail->send();
+            } catch (Exception $e) {
+                error_log($mail->ErrorInfo);
+            }
+        }
 
         header('Location: match.php?id=' . $idMatch);
         exit();
